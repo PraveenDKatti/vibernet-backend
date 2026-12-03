@@ -8,7 +8,6 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 
 const createPlaylist = asyncHandler(async (req, res) => {
     const { name, visibility } = req.body
-    console.log(req.body)
 
     //TODO: create playlist
     if (!(name || !visibility)) throw new ApiError(401, "all fields required")
