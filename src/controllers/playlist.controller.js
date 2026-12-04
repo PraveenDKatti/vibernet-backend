@@ -26,26 +26,58 @@ const createPlaylist = asyncHandler(async (req, res) => {
 
 const getUserPlaylists = asyncHandler(async (req, res) => {
     //TODO: get user playlists
-    
+
     const { username } = req.params
     let channelId = ""
 
     if (username) {
         const user = await User.findOne({ username });
         console.log("channelfound");
-        
+
         if (!user) {
             throw new ApiError(404, "Channel not found");
         }
         channelId = user._id
-    }else{
+    } else {
         channelId = req.user._id
     }
 
+    let pipeline = []
+
+    if(channelId !== req.user._id) {
+        pipeline.push({ $match: { owner: new mongoose.Types.ObjectId(channelId), visibility: 'public' } })
+    }else{
+        pipeline.push({ $match: { owner: new mongoose.Types.ObjectId(channelId) } })
+    }
+
+    pipeline.push(...[
+        { $sort: { createdAt: -1 } },
+        {
+            $lookup: {
+                from: 'videos',
+                localField: 'videos',
+                foreignField: '_id',
+                as: 'videos',
+                pipeline: [
+                    {
+                        $lookup: {
+                            from: 'users',
+                            localField: 'owner',
+                            foreignField: '_id',
+                            as: 'owner',
+                            pipeline: [{ $project: { fullName: 1, username: 1, avatar: 1 } }]
+                        },
+                    },
+                    { $addFields: { owner: { $first: '$owner' } } }
+                ]
+            }
+        }
+    ])
+
+
     if (!isValidObjectId(channelId)) throw new ApiError(400, "Invalid User Id")
 
-    const playlists =  await Playlist.find({ owner: channelId })
-    if (!playlists) throw new ApiError(404, "No playlist found")
+    const playlists = await Playlist.aggregate(pipeline)
 
     return res
         .status(200)
@@ -89,7 +121,7 @@ const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
 
     const playlist = await Playlist.findByIdAndUpdate(
         playlistId,
-        { $pull: { video: videoId } },
+        { $pull: { videos: videoId } },
         { new: true }
     )
 
