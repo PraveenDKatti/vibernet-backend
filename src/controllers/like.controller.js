@@ -80,7 +80,7 @@ const getLikedVideos = asyncHandler(async (req, res) => {
                             localField: "owner",
                             foreignField: "_id",
                             as: "owner",
-                            pipeline: [{ $project: { username: 1, avatar: 1, fullName: 1 } }]
+                            pipeline: [{ $project: { username: 1, avatar: 1, fullName: 1, subscribersCount: 1 } }]
                         }
                     },
                     { $addFields: { owner: { $first: "$owner" } } }

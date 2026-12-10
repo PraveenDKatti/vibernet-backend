@@ -1,18 +1,20 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js"
 import { 
-    getSubscribedChannels, 
-    getSubscribersCount, 
-    toggleSubscription,
+    subscribe,
+    unsubscribe,
+    getSubscribedChannels,
     getSubscribedFeed 
 } from "../controllers/subscription.controller.js";
 
 
 const router = Router()
 
-router.route("/feed").get(verifyJWT, getSubscribedFeed);
-router.route("/profile/channels").get(verifyJWT, getSubscribedChannels);
-router.route("/:username").get(getSubscribersCount)
-router.route("/:username").post(verifyJWT, toggleSubscription)
+router.use(verifyJWT)
+
+router.route("/feed").get(getSubscribedFeed);
+router.route("/profile/channels").get(getSubscribedChannels);
+router.route("/:channel").post(subscribe)
+router.route("/:channel").delete(unsubscribe)
 
 export default router

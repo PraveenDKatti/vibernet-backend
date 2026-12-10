@@ -65,7 +65,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
                             localField: 'owner',
                             foreignField: '_id',
                             as: 'owner',
-                            pipeline: [{ $project: { fullName: 1, username: 1, avatar: 1 } }]
+                            pipeline: [{ $project: { fullName: 1, username: 1, avatar: 1, subscribersCount: 1 } }]
                         },
                     },
                     { $addFields: { owner: { $first: '$owner' } } }

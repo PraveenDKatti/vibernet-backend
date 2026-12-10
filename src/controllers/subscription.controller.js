@@ -1,69 +1,47 @@
-import mongoose, { isValidObjectId } from "mongoose"
+import mongoose from "mongoose"
 import { Subscription } from "../models/subscription.model.js"
-import { User } from '../models/user.model.js'
-import { Video } from "../models/video.model.js"
 import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { asyncHandler } from "../utils/asyncHandler.js"
+import { subscribeChannel, unsubscribeChannel } from "../services/subscription.service.js";
 
-const toggleSubscription = asyncHandler(async (req, res) => {
-    const { username } = req.params
-    if (!username?.trim()) {
-        throw new ApiError(400, "Username is required");
+const subscribe = asyncHandler(async (req, res) => {
+
+    const { channel } = req.params;
+
+    if (!channel?.trim()) {
+        throw new ApiError(400, "Channel username is required");
     }
 
-    const user = await User.findOne({ username });
-    if (!user) {
-        throw new ApiError(404, "Channel/User not found");
-    }
+    const result = await subscribeChannel(req.user._id, channel);
 
-    const channelId = user._id;
-    // Use _id for consistency
-    const subscription = await Subscription.findOne({
-        subscriber: req.user?._id,
-        channel: channelId
-    })
+    return res.status(200).json(
+        new ApiResponse(200, result, "Subscribed successfully")
+    );
 
-    if (subscription) {
-        await Subscription.findByIdAndDelete(subscription._id)
-        return res
-            .status(200)
-            .json(new ApiResponse(200, { subscribed: false }, "subscription removed"))
-    }
-
-    await Subscription.create({
-        subscriber: req.user?._id,
-        channel: channelId
-    })
-
-    return res
-        .status(200)
-        .json(new ApiResponse(200, { subscribed: true }, "subscription added"))
 })
 
-const getSubscribersCount = asyncHandler(async (req, res) => {
-    const { username } = req.params
-    if (!username?.trim()) {
-        throw new ApiError(400, "Username is required");
+
+const unsubscribe = asyncHandler(async (req, res) => {
+
+    const { channel } = req.params;
+
+    if (!channel?.trim()) {
+        throw new ApiError(400, "Channel username is required");
     }
 
-    const user = await User.findOne({ username });
-    if (!user) {
-        throw new ApiError(404, "Channel not found");
-    }
+    const result = await unsubscribeChannel(req.user._id, channel);
 
-    const channelId = user._id;
-    const channelSubscribers = await Subscription.countDocuments({
-        channel: channelId
-    });
+    return res.status(200).json(
+        new ApiResponse(200, result, "Unsubscribed successfully")
+    );
 
-    return res
-        .status(200)
-        .json(new ApiResponse(200, channelSubscribers, "Subscribers fetched successfully."))
 })
+
 
 const getSubscribedChannels = asyncHandler(async (req, res) => {
-
+    const user = req.user._id
+    if (!user) return ApiError(402, "access deinied, unidentified user.")
     const subscribedChannels = await Subscription.aggregate([
         { $match: { subscriber: new mongoose.Types.ObjectId(req.user?._id) } },
         {
@@ -72,7 +50,7 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
                 localField: "channel",
                 foreignField: "_id",
                 as: "channelDetails",
-                pipeline: [{ $project: { username: 1, fullName: 1, avatar: 1, description: 1 } }]
+                pipeline: [{ $project: { username: 1, fullName: 1, avatar: 1, description: 1, subscribersCount: 1 } }]
             }
         },
         { $unwind: "$channelDetails" },
@@ -111,10 +89,11 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
 })
 
 const getSubscribedFeed = asyncHandler(async (req, res) => {
-    
+    const user = req.user._id
+    if (!user) return ApiError(402, "access deinied, unidentified user.")
     const feed = await Subscription.aggregate([
-        { 
-            $match: { subscriber: new mongoose.Types.ObjectId(req.user._id) } 
+        {
+            $match: { subscriber: new mongoose.Types.ObjectId(req.user._id) }
         },
         {
             $lookup: {
@@ -133,7 +112,7 @@ const getSubscribedFeed = asyncHandler(async (req, res) => {
             }
         },
         { $unwind: "$videos" },
-        { $replaceRoot: { newRoot: "$videos" } }, 
+        { $replaceRoot: { newRoot: "$videos" } },
         {
             // Fetches details of the channel creator/owner
             $lookup: {
@@ -144,16 +123,16 @@ const getSubscribedFeed = asyncHandler(async (req, res) => {
                 pipeline: [{ $project: { username: 1, fullName: 1, avatar: 1 } }]
             }
         },
-        { $unwind: "$ownerDetails" }, 
-        { $sort: { createdAt: -1 } } 
+        { $unwind: "$ownerDetails" },
+        { $sort: { createdAt: -1 } }
     ]);
 
     return res.status(200).json(new ApiResponse(200, feed, "Feed fetched successfully"));
 });
 
 export {
-    toggleSubscription,
-    getSubscribersCount,
+    subscribe,
+    unsubscribe,
     getSubscribedChannels,
     getSubscribedFeed
 }

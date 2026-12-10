@@ -64,6 +64,12 @@ const userSchema = new Schema(
       required: [true, "Password is required"]
     },
 
+    subscribersCount: {
+      type: Number,
+      default: 0,
+      required: true,
+    },
+
     refreshToken: {
       type: String
     }
