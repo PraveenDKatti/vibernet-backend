@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import { Subscription } from '../models/subscription.model.js'
+import { User } from '../models/user.model.js'
 
 const subscribeChannel = async (subscriberId, channelUsername) => {
 

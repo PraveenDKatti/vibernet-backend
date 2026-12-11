@@ -12,9 +12,9 @@ const subscribe = asyncHandler(async (req, res) => {
     if (!channel?.trim()) {
         throw new ApiError(400, "Channel username is required");
     }
-
+    
     const result = await subscribeChannel(req.user._id, channel);
-
+    
     return res.status(200).json(
         new ApiResponse(200, result, "Subscribed successfully")
     );
