@@ -33,8 +33,8 @@ const seedData = async () => {
         fullName: faker.person.fullName(),
         avatar: faker.image.avatar(),
         cover: faker.image.urlPicsumPhotos(),
-        subscribers: faker.number.int({ min: 10, max: 10000000 }),
-        password: hashedPassword, // pre-save hook may hash
+        subscribersCount: faker.number.int({ min: 10, max: 10000000 }),
+        password: hashedPassword,
       });
     }
     const createdUsers = await User.insertMany(users);
@@ -55,7 +55,7 @@ const seedData = async () => {
         owner: randomOwner._id,
       });
     }
-    await Video.insertMany(videos);
+    const createdVideos = await Video.insertMany(videos);
 
     // 4. Create Mixed Posts (text, video, image, poll)
     console.log("Seeding posts...");
@@ -75,7 +75,7 @@ const seedData = async () => {
 
       // If video type
       if (type === "video") {
-        const randomVideo = videos[Math.floor(Math.random() * videos.length)];
+        const randomVideo = createdVideos[Math.floor(Math.random() * createdVideos.length)];
         post.video = randomVideo._id;
       }
 

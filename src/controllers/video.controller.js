@@ -150,7 +150,7 @@ const getVideoById = asyncHandler(async (req, res) => {
                             as: 'subscribers'
                         }
                     },
-                    { $project: { fullName: 1, username: 1, avatar: 1, isSubscribed: { $literal: isSubscribed }, subscribers: { $size: "$subscribers" } } }
+                    { $project: { fullName: 1, username: 1, avatar: 1, subscribersCount: 1, isSubscribed: { $literal: isSubscribed } } }
                 ]
             },
         },

@@ -65,11 +65,11 @@ const postSchema = new Schema(
 postSchema.pre("validate", function () {
   if (this.type === "poll") {
     if (!this.poll?.question) {
-      return next(new Error("Poll must contain a question"));
+      throw new Error("Poll must contain a question");
     }
 
     if (!this.poll.options || this.poll.options.length < 2) {
-      return next(new Error("Poll must have at least 2 options"));
+      throw new Error("Poll must have at least 2 options");
     }
   }
   
