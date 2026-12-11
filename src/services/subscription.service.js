@@ -34,7 +34,7 @@ const subscribeChannel = async (subscriberId, channelUsername) => {
 
 const unsubscribeChannel = async (subscriberId, channelUsername) => {
     
-    const { channelUser } = await User.findOne({ username: channelUsername})
+    const channelUser = await User.findOne({ username: channelUsername})
     if (!channelUser) {
         throw new Error(404, "Channel not found");
     }
@@ -45,7 +45,7 @@ const unsubscribeChannel = async (subscriberId, channelUsername) => {
     })
 
     if (!subscription) {
-        throw new ApiError(404, "You are not subscribed to this channel");
+        throw new Error(404, "You are not subscribed to this channel");
     }
 
     await mongoose.model('User').findByIdAndUpdate(

@@ -32,7 +32,6 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
 
     if (username) {
         const user = await User.findOne({ username });
-        console.log("channelfound");
 
         if (!user) {
             throw new ApiError(404, "Channel not found");
