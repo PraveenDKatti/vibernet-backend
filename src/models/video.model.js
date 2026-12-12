@@ -1,6 +1,4 @@
 import mongoose, { Schema } from "mongoose";
-import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
-
 
 const videoSchema = new Schema(
     {
@@ -21,9 +19,19 @@ const videoSchema = new Schema(
     { timestamps: true }
 );
 
-videoSchema.index({ owner: 1, })
-videoSchema.index({ title: "text", description: "text" });
-videoSchema.index({ isPublished: 1, createdAt: -1, _id:-1 });
-videoSchema.plugin(mongooseAggregatePaginate)
 
-export const Video = mongoose.model("Video",videoSchema)
+//----- index for best results -----
+
+// Prevent duplicate titles per user
+videoSchema.index( { owner: 1, title: 1 } )
+
+// Search videos
+videoSchema.index( { title: "text", description: "text" } )
+
+// User's uploaded videos
+videoSchema.index( { owner: 1, createdAt: -1, _id: -1 } )
+
+// video feed
+videoSchema.index( { isPublished: 1, createdAt: -1, _id: -1 } )
+
+export const Video = mongoose.model("Video", videoSchema)

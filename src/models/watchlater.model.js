@@ -18,5 +18,6 @@ const watchLaterSchema = new Schema(
 
 // Ensure a user can't add the same video to "Watch Later" twice
 watchLaterSchema.index({ video: 1, user: 1 }, { unique: true });
+watchLaterSchema.index({ createdAt: -1 })
 
 export const WatchLater = mongoose.model("WatchLater", watchLaterSchema);

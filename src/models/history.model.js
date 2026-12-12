@@ -23,5 +23,6 @@ const historySchema = new Schema(
 
 // High performance index: find a specific user's history from newest to oldest
 historySchema.index({ owner: 1, lastViewedAt: -1 });
+historySchema.index({ owner: 1, video: 1 }, { unique: true});
 
 export const History = mongoose.model("History", historySchema);
