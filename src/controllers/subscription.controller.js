@@ -54,30 +54,9 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
             }
         },
         { $unwind: "$channelDetails" },
-
-        // 3. LOOKUP: Count how many people follow THIS specific channel
-        {
-            $lookup: {
-                from: "subscriptions",
-                let: { channelId: "$channel" },
-                pipeline: [
-                    { $match: { $expr: { $eq: ["$channel", "$$channelId"] } } },
-                    { $count: "count" }
-                ],
-                as: "subscriberData"
-            }
-        },
-        {
-            $addFields: {
-                subscriberCount: {
-                    $ifNull: [{ $arrayElemAt: ["$subscriberData.count", 0] }, 0]
-                }
-            }
-        },
         {
             $project: {
                 channelDetails: 1,
-                subscriberCount: 1,
                 createdAt: 1
             }
         }

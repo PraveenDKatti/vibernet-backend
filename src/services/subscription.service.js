@@ -49,7 +49,7 @@ const unsubscribeChannel = async (subscriberId, channelUsername) => {
     }
 
     await mongoose.model('User').findByIdAndUpdate(
-        channelId, 
+        channelUser._id, 
         { $dec: { subscribersCount: 1} }
     )
 
