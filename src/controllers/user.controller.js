@@ -321,31 +321,21 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
     const channel = await User.findOne({
         username: username.toLowerCase()
     }).select("fullName username avatar cover description links contactEmail");
-
+    
     if (!channel) {
         throw new ApiError(404, "channel does not exist");
     }
 
-    const subscriberCountPromise = Subscription.countDocuments({
-        channel: channel._id
-    });
-
-    const isSubscribedPromise = req.user?._id
-        ? Subscription.exists({
+    const isSubscribedDoc = req.user?._id
+        ? await Subscription.exists({
             channel: channel._id,
             subscriber: req.user._id
         })
         : null;
 
-    const [subscribersCount, isSubscribedDoc] = await Promise.all([
-        subscriberCountPromise,
-        isSubscribedPromise
-    ]);
-
     return res.status(200).json(
         new ApiResponse(200, {
             ...channel.toObject(),
-            subscribersCount,
             isSubscribed: !!isSubscribedDoc
         })
     );

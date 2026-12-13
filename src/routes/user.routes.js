@@ -12,7 +12,7 @@ import {
     updateUserCover 
 } from "../controllers/user.controller.js"
 import { upload } from "../middlewares/multer.middleware.js"
-import { verifyJWT } from "../middlewares/auth.middleware.js"
+import { optionalVerifyJWT, verifyJWT } from "../middlewares/auth.middleware.js"
 
 const router = Router()
 
@@ -42,6 +42,6 @@ router.route("/update-account").patch(verifyJWT, updateAccountDetails)
 router.route("/avatar").patch(verifyJWT, upload.single("avatar"), updateUserAvatar)
 router.route("/cover").patch(verifyJWT, upload.single("cover"), updateUserCover)
 
-router.route("/:username").get(getUserChannelProfile)
+router.route("/:username").get(optionalVerifyJWT,getUserChannelProfile)
 
 export default router
