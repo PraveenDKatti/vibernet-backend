@@ -320,7 +320,7 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
 
     const channel = await User.findOne({
         username: username.toLowerCase()
-    }).select("fullName username avatar cover description links contactEmail");
+    }).select("fullName username avatar cover description links contactEmail subscribersCount");
     
     if (!channel) {
         throw new ApiError(404, "channel does not exist");
