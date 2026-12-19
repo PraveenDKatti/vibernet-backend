@@ -37,7 +37,8 @@ const getWatchLaterVideos = asyncHandler(async (req, res) => {
                 ]
             }
         },
-        { $addFields: { video: { $first: "$video" } } }
+        { $unwind: "$video" },
+        { $replaceRoot: { newRoot: "$video" } }
     ]);
 
     return res.status(200).json(new ApiResponse(200, list, "Fetched Watch Later feed"));
